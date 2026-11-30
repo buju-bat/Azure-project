@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (gitignored) and edit.
+# web_app_name must be globally unique.
+
+resource_group_name   = "rg-todo-learn-tf"
+location              = "eastus"
+app_service_plan_name = "plan-todo-learn-tf"
+web_app_name          = "todo-learn-tf-YOURNAME"
+sku_name              = "F1"
