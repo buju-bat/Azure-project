@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light;
+  font-family: Georgia, "Iowan Old Style", serif;
+  background: #f4f1ea;
+  color: #1c1915;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 36rem;
+  margin: 3rem auto;
+  padding: 0 1.25rem 3rem;
+}
+
+h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.lede {
+  margin-top: 0;
+  color: #5c564c;
+}
+
+label {
+  display: block;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 0.85rem;
+  margin-bottom: 0.35rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+input, button {
+  font: inherit;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+input {
+  flex: 1;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #c8c1b4;
+  border-radius: 0.4rem;
+  background: white;
+}
+
+button {
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #1c1915;
+  color: #f4f1ea;
+  cursor: pointer;
+}
+
+#error {
+  min-height: 1.2rem;
+  color: #8d2f2f;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #ddd6c8;
+}
+
+li.complete span {
+  text-decoration: line-through;
+  color: #6f6a62;
+}
+
+li button {
+  margin-left: auto;
+  background: transparent;
+  color: #1c1915;
+  border: 1px solid #c8c1b4;
+}
+
+.empty {
+  color: #6f6a62;
+}

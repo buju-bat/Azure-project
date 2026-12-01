@@ -1,0 +1,107 @@
+# Azure Pipelines build for the todo app.
+# CI always runs. Deploy stays off until you set deployToAzure to true
+# and fill in the names of resources you created.
+
+trigger:
+  branches:
+    include:
+      - main
+      - master
+      - feature/*
+
+pr:
+  branches:
+    include:
+      - main
+      - master
+
+parameters:
+  - name: deployToAzure
+    displayName: Deploy to Azure App Service after a green build
+    type: boolean
+    default: false
+  - name: azureServiceConnection
+    displayName: Azure Resource Manager service connection name
+    type: string
+    default: Azure-Service-Connection
+  - name: webAppName
+    displayName: App Service name
+    type: string
+    default: your-todo-app-name
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+  dotnetSdkVersion: 10.0.x
+
+stages:
+  - stage: CI
+    displayName: Build, test, and publish
+    jobs:
+      - job: Build
+        displayName: Build and test
+        steps:
+          - task: UseDotNet@2
+            displayName: Install the .NET SDK
+            inputs:
+              packageType: sdk
+              version: $(dotnetSdkVersion)
+
+          - script: dotnet restore TodoApp.slnx
+            displayName: Restore NuGet packages
+
+          - script: dotnet build TodoApp.slnx --configuration $(buildConfiguration) --no-restore
+            displayName: Build the solution
+
+          - script: dotnet test TodoApp.slnx --configuration $(buildConfiguration) --no-build --logger trx --results-directory $(Agent.TempDirectory)/test-results
+            displayName: Run automated tests
+
+          - task: PublishTestResults@2
+            displayName: Publish test results to the run
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: VSTest
+              testResultsFiles: $(Agent.TempDirectory)/test-results/**/*.trx
+              failTaskOnFailedTests: true
+
+          - script: dotnet publish src/TodoApp/TodoApp.csproj --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/web
+            displayName: Publish the web app
+
+          - task: ArchiveFiles@2
+            displayName: Zip the published site
+            inputs:
+              rootFolderOrFile: $(Build.ArtifactStagingDirectory)/web
+              includeRootFolder: false
+              archiveType: zip
+              archiveFile: $(Build.ArtifactStagingDirectory)/todo-app.zip
+              replaceExistingArchive: true
+
+          - publish: $(Build.ArtifactStagingDirectory)/todo-app.zip
+            artifact: todo-app
+            displayName: Publish the todo-app artifact
+
+  - stage: Deploy
+    displayName: Deploy to Azure App Service
+    dependsOn: CI
+    condition: and(succeeded(), eq(${{ parameters.deployToAzure }}, true))
+    jobs:
+      - deployment: DeployWeb
+        displayName: Deploy web app
+        environment: todo-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - download: current
+                  artifact: todo-app
+                - task: AzureWebApp@1
+                  displayName: Deploy the zip to App Service
+                  inputs:
+                    azureSubscription: ${{ parameters.azureServiceConnection }}
+                    appType: webAppLinux
+                    appName: ${{ parameters.webAppName }}
+                    package: $(Pipeline.Workspace)/todo-app/todo-app.zip
+                    runtimeStack: DOTNETCORE|10.0
+                    startUpCommand: dotnet TodoApp.dll
